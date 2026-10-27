@@ -1,0 +1,33 @@
+{
+  "name": "assessment-application",
+  "private": true,
+  "version": "0.0.0",
+  "description": "מַאֲרָג — Hebrew RTL psychological assessment workspace",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "Client",
+    "Server",
+    "Shared"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @assessment/shared && npm run prisma:generate -w @assessment/server && concurrently -k -n client,server -c cyan,magenta \"npm run dev -w @assessment/client\" \"npm run dev -w @assessment/server\"",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run build -w @assessment/shared && npm run prisma:generate -w @assessment/server && npm run typecheck -w @assessment/shared && npm run typecheck -w @assessment/server && npm run typecheck -w @assessment/client",
+    "test": "npm run build -w @assessment/shared && npm run prisma:generate -w @assessment/server && npm run test -w @assessment/shared && npm run test -w @assessment/server && npm run test -w @assessment/client",
+    "prisma:generate": "npm run prisma:generate -w @assessment/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.0.6",
+    "eslint": "^10.3.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.6.0",
+    "prettier": "^3.9.10",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.72.0"
+  }
+}

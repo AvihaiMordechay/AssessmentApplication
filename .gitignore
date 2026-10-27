@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# Secrets. Example files stay tracked.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated locally by `prisma generate`.
+Server/src/generated/
