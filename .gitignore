@@ -11,3 +11,6 @@ coverage/
 
 # Generated locally by `prisma generate`.
 Server/src/generated/
+
+# Local planning docs.
+docs/plans/
