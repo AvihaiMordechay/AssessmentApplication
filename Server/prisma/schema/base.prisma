@@ -2,10 +2,11 @@
 // Prisma ORM 7.10.1 reads DATABASE_URL from prisma.config.ts, not from this file.
 // The generator is `prisma-client` (prisma-client-js is deprecated in Prisma 7).
 // moduleFormat is cjs so the NestJS CommonJS build can load the generated client.
+// output is relative to this file (prisma/schema), so two levels up still land in Server/src.
 
 generator client {
   provider     = "prisma-client"
-  output       = "../src/generated/prisma"
+  output       = "../../src/generated/prisma"
   moduleFormat = "cjs"
 }
 
