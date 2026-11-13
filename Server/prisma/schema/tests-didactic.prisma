@@ -1,0 +1,154 @@
+model EstherTovLiStory {
+  id          String @id @default(uuid())
+  name        String
+  content     String @db.Text
+  wordsNumber Int
+
+  storyResults EstherTovLiStoryResult[]
+}
+
+model EstherTovLiTest {
+  id            String  @id @default(uuid())
+  patientTestId String  @unique
+  conclusion    String? @db.Text
+
+  patientTest  PatientTest              @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+  storyResults EstherTovLiStoryResult[]
+}
+
+// One or two results per test. Enforce the maximum in application code.
+model EstherTovLiStoryResult {
+  id                               String  @id @default(uuid())
+  estherTestId                     String
+  storyId                          String
+  readingTimeSeconds               Int?
+  readingComprehensionConclusion   String? @db.Text
+  listeningComprehensionConclusion String? @db.Text
+
+  estherTest    EstherTovLiTest           @relation(fields: [estherTestId], references: [id], onDelete: Cascade)
+  story         EstherTovLiStory          @relation(fields: [storyId], references: [id], onDelete: Restrict)
+  readingErrors EstherTovLiReadingError[]
+
+  @@unique([estherTestId, storyId])
+  @@index([storyId])
+}
+
+model EstherTovLiReadingError {
+  id            String @id @default(uuid())
+  storyResultId String
+  originalWord  String
+  readWord      String
+
+  storyResult EstherTovLiStoryResult @relation(fields: [storyResultId], references: [id], onDelete: Cascade)
+
+  @@index([storyResultId])
+}
+
+model ReyVisualTest {
+  id            String @id @default(uuid())
+  patientTestId String @unique
+
+  firstCopyInterpretation  String? @db.Text
+  secondCopyInterpretation String? @db.Text
+  thirdCopyInterpretation  String? @db.Text
+
+  firstCopyScore  Decimal? @db.Decimal(5, 2)
+  secondCopyScore Decimal? @db.Decimal(5, 2)
+  thirdCopyScore  Decimal? @db.Decimal(5, 2)
+  overallScore    Decimal? @db.Decimal(5, 2)
+
+  conclusion String? @db.Text
+
+  patientTest PatientTest          @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+  unitScores  ReyVisualUnitScore[]
+}
+
+model ReyVisualUnitScore {
+  id                String                 @id @default(uuid())
+  reyTestId         String
+  // 1 through 3. The init migration adds the check.
+  copyNumber        Int
+  // 1 through 18. The init migration adds the check.
+  unitNumber        Int
+  accuracyLevel     ReyVisualAccuracyLevel
+  isPositionCorrect Boolean
+
+  reyTest ReyVisualTest @relation(fields: [reyTestId], references: [id], onDelete: Cascade)
+
+  @@unique([reyTestId, copyNumber, unitNumber])
+}
+
+model ReyShamatiWord {
+  id             String             @id @default(uuid())
+  word           String
+  listType       ReyShamatiListType
+  wordPosition   Int
+  belongsToListA Boolean?
+
+  roundResponses       ReyShamatiRoundResponse[]
+  recognitionResponses ReyShamatiRecognitionResponse[]
+
+  @@unique([listType, wordPosition])
+}
+
+model ReyShamatiTest {
+  id            String  @id @default(uuid())
+  patientTestId String  @unique
+  conclusion    String? @db.Text
+
+  patientTest PatientTest            @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+  rounds      ReyShamatiRound[]
+  recognition ReyShamatiRecognition?
+}
+
+model ReyShamatiRound {
+  id              String   @id @default(uuid())
+  reyTestId       String
+  // 1 through 8. The init migration adds the check.
+  roundNumber     Int
+  normalizedScore Decimal? @db.Decimal(5, 2)
+
+  reyTest   ReyShamatiTest            @relation(fields: [reyTestId], references: [id], onDelete: Cascade)
+  responses ReyShamatiRoundResponse[]
+
+  @@unique([reyTestId, roundNumber])
+}
+
+model ReyShamatiRoundResponse {
+  id             String @id @default(uuid())
+  roundId        String
+  wordId         String
+  // 0 through 15. 0 means the word was not recalled. The init migration adds the check.
+  recallPosition Int
+
+  round ReyShamatiRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  word  ReyShamatiWord  @relation(fields: [wordId], references: [id], onDelete: Restrict)
+
+  @@unique([roundId, wordId])
+  @@index([wordId])
+}
+
+model ReyShamatiRecognition {
+  id              String   @id @default(uuid())
+  reyTestId       String   @unique
+  correctCount    Int?
+  incorrectCount  Int?
+  missedCount     Int?
+  normalizedScore Decimal? @db.Decimal(5, 2)
+
+  reyTest   ReyShamatiTest                  @relation(fields: [reyTestId], references: [id], onDelete: Cascade)
+  responses ReyShamatiRecognitionResponse[]
+}
+
+model ReyShamatiRecognitionResponse {
+  id            String  @id @default(uuid())
+  recognitionId String
+  wordId        String
+  answeredYes   Boolean
+
+  recognition ReyShamatiRecognition @relation(fields: [recognitionId], references: [id], onDelete: Cascade)
+  word        ReyShamatiWord        @relation(fields: [wordId], references: [id], onDelete: Restrict)
+
+  @@unique([recognitionId, wordId])
+  @@index([wordId])
+}

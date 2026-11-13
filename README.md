@@ -1,6 +1,6 @@
 # מַאֲרָג
 
-Hebrew RTL workspace for psychological assessment. This repository is at phase 1: a React client, a NestJS API, shared contracts, and local PostgreSQL. There are no clinical screens and no domain tables yet.
+Hebrew RTL workspace for psychological assessment. This repository has a React client, a NestJS API, shared contracts, local PostgreSQL, and the Phase 2 domain schema. There are no clinical screens yet.
 
 ## Prerequisites
 
@@ -63,7 +63,19 @@ DATABASE_URL=postgresql://assessment:assessment@localhost:5433/assessment
 
 Port 5432 on this computer belongs to another PostgreSQL install, so this project uses 5433. When Docker is available, you can use Compose instead: change the host port in `docker-compose.yml` to `"5433:5432"`, keep the same `DATABASE_URL`, and run `docker compose up -d`. The container's own port stays 5432. Only the published host port and `DATABASE_URL` have to match.
 
-There is no domain migration in this phase. Do not run `prisma migrate`. Phase 2 adds the first migration. The server logs `Database configuration is present.` and `Connected to the database.` It does not print `DATABASE_URL`.
+Apply the Phase 2 migration and seed the test catalog from `Server/`:
+
+```bash
+cd Server
+npx prisma migrate deploy
+npx prisma db seed
+```
+
+`migrate deploy` applies the existing migration to the `assessment` database in `DATABASE_URL`. `db seed` upserts the eight catalog rows. Running the seed again does not add rows.
+
+Schema integrity tests use a separate database named `assessment_test`. Do not point reset or other destructive Prisma commands at `assessment`.
+
+The server logs `Database configuration is present.` and `Connected to the database.` It does not print `DATABASE_URL`.
 
 ## Manual check
 

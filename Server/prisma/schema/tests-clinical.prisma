@@ -1,0 +1,99 @@
+model HtpTest {
+  id            String @id @default(uuid())
+  patientTestId String @unique
+
+  houseStory String? @db.Text
+  treeStory  String? @db.Text
+  boyStory   String? @db.Text
+  girlStory  String? @db.Text
+
+  imageConclusion   String? @db.Text
+  storyConclusion   String? @db.Text
+  overallConclusion String? @db.Text
+
+  houseImageKey String?
+  treeImageKey  String?
+  boyImageKey   String?
+  girlImageKey  String?
+
+  patientTest PatientTest @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+}
+
+model BenderTest {
+  id            String @id @default(uuid())
+  patientTestId String @unique
+
+  copyImageKey   String?
+  recallImageKey String?
+
+  // Null or 0 through 4. The init migration adds the checks.
+  copyScore   Int?
+  recallScore Int?
+
+  copyConclusion   String? @db.Text
+  recallConclusion String? @db.Text
+
+  // Null or 0 through 30. This is the remembered-shape count, not recallScore.
+  shapesRecalled Int?
+
+  patientTest PatientTest @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+}
+
+model WechslerTest {
+  id            String @id @default(uuid())
+  patientTestId String @unique
+
+  rawScores       Json    @default("{}")
+  standardScores  Json    @default("{}")
+  compositeScores Json    @default("{}")
+  conclusion      String? @db.Text
+
+  patientTest PatientTest @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+}
+
+model CatTatImage {
+  id                  String  @id @default(uuid())
+  code                String  @unique
+  storageKey          String?
+  title               String
+  representativeStory String? @db.Text
+  sortOrder           Int
+
+  stories CatTatStory[]
+}
+
+model CatTatTest {
+  id                String  @id @default(uuid())
+  patientTestId     String  @unique
+  overallConclusion String? @db.Text
+
+  patientTest PatientTest   @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+  stories     CatTatStory[]
+}
+
+model CatTatStory {
+  id           String  @id @default(uuid())
+  catTatTestId String
+  imageId      String
+  patientStory String? @db.Text
+  refused      Boolean @default(false)
+  conclusion   String? @db.Text
+
+  catTatTest CatTatTest  @relation(fields: [catTatTestId], references: [id], onDelete: Cascade)
+  image      CatTatImage @relation(fields: [imageId], references: [id], onDelete: Restrict)
+
+  @@unique([catTatTestId, imageId])
+  @@index([imageId])
+}
+
+model RorschachTest {
+  id            String @id @default(uuid())
+  patientTestId String @unique
+
+  storageKey       String?
+  extractedText    String? @db.Text
+  structuredScores Json    @default("{}")
+  conclusion       String? @db.Text
+
+  patientTest PatientTest @relation(fields: [patientTestId], references: [id], onDelete: Cascade)
+}

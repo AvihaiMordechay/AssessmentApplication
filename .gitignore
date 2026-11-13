@@ -14,3 +14,9 @@ Server/src/generated/
 
 # Local planning docs.
 docs/plans/
+
+# Local agent skill files.
+**/.agents/
+**/.claude/
+**/.windsurf/
+**/skills-lock.json
