@@ -1,0 +1,28 @@
+/* Colors from the Figma Make file KpG3UR4xyzHOSxU7clmzng. Use these variables. */
+:root {
+  --ink-950: #102a2b;
+  --ink-800: #284647;
+  --ink-600: #587071;
+  --ink-500: #728687;
+  --line: #dce6e4;
+  --line-soft: #eaf0ef;
+  --canvas: #edf3f2;
+  --surface: #fff;
+  --surface-soft: #f7faf9;
+  --teal-700: #176c68;
+  --teal-600: #23817c;
+  --teal-100: #dff3f0;
+  --teal-50: #eff9f7;
+  --blue: #3579b8;
+  --blue-soft: #eaf3fb;
+  --purple: #7057b7;
+  --purple-soft: #f0edfb;
+  --amber: #a66717;
+  --amber-soft: #fff5dd;
+  --green: #25734f;
+  --green-soft: #e7f5ed;
+  --red: #b44e4e;
+  --red-soft: #fdeeee;
+  --shadow: 0 10px 30px #12343414;
+  --shadow-soft: 0 2px 8px #1234340d;
+}

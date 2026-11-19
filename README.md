@@ -1,6 +1,5 @@
-# מַאֲרָג
 
-Hebrew RTL workspace for psychological assessment. This repository has a React client, a NestJS API, shared contracts, local PostgreSQL, and the Phase 2 domain schema. There are no clinical screens yet.
+Hebrew RTL workspace for psychological assessment. This repository has a React client, a NestJS API, shared contracts, local PostgreSQL, and the Phase 2 domain schema. Sign-in is a Hebrew login form. The patient list after login is still an empty shell.
 
 ## Prerequisites
 
@@ -39,7 +38,7 @@ npm run dev
 - Client: http://localhost:5173
 - API health check: http://localhost:3000/api/v1/health
 
-A healthy API returns `{ "status": "ok", "database": "up" }`. The page is a temporary Hebrew shell. The login screen replaces it in a later phase.
+A healthy API returns `{ "status": "ok", "database": "up" }`. The client opens on a Hebrew login form. After login, `/patients` shows an empty list.
 
 To run them in two terminals instead, use `nvm use` in each terminal, then:
 
@@ -77,14 +76,44 @@ Schema integrity tests use a separate database named `assessment_test`. Do not p
 
 The server logs `Database configuration is present.` and `Connected to the database.` It does not print `DATABASE_URL`.
 
+## Authentication
+
+The development Cognito user pool is in `eu-north-1`. Self-registration is off. An administrator creates users in that pool. This repository does not contain the pool id or the client id. Put `COGNITO_REGION`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, and `COGNITO_CLIENT_SECRET` in `Server/.env` only. Do not add Cognito variables to the client.
+
+The pool access token lasts 1 hour and the refresh token lasts 1 day. Leave both lifetimes as they are. Password policy belongs to Cognito. The application does not copy those rules into its own validation. The application session lasts 24 hours.
+
+Login and both forgot-password routes share an in-memory limit of 10 attempts per IP per 15 minutes. That counter lives in one server process. Another process does not see it.
+
+The test user must have a permanent password. Set it with `admin-set-user-password --permanent`, or the console equivalent of a permanent password. Read the pool id from `COGNITO_USER_POOL_ID` in `Server/.env`. Do not commit the password.
+
+```bash
+aws cognito-idp admin-set-user-password \
+  --region eu-north-1 \
+  --user-pool-id "$COGNITO_USER_POOL_ID" \
+  --username therapist@example.com \
+  --password 'replace-with-the-permanent-password' \
+  --permanent
+```
+
+An administrator temporary password makes Cognito return `NEW_PASSWORD_REQUIRED`, and this phase has no screen for that challenge.
+
+`Server/.env` also needs `SESSION_ENCRYPTION_KEY` and `COOKIE_SECURE`. `SESSION_ENCRYPTION_KEY` is base64 that decodes to 32 bytes. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Local HTTP uses `COOKIE_SECURE=false`. These values stay out of git.
+
 ## Manual check
 
-With `npm run dev` running and the database up:
+With `npm run dev` running, the database up, and a Cognito user that has a permanent password:
 
-1. Open http://localhost:5173. The page is Hebrew and right to left. The status line should say the system is connected.
-2. Open http://localhost:3000/api/v1/health and confirm `{ "status": "ok", "database": "up" }`.
-3. Stop the database. With the local cluster, run `pg_ctl -D /tmp/assessment-pg stop`. With Compose, run `docker compose stop`. Reload the client. The page should show `השירות אינו זמין.` and the health URL should return `503` with `code` `DATABASE_UNAVAILABLE`.
-4. Start the database again before continuing.
+1. Open http://localhost:5173. The page is Hebrew and right to left. The form has email, password, שכחתי סיסמה, and כניסה למערכת. It has no זכור אותי checkbox.
+2. Open http://localhost:3000/api/v1/health with no cookie. It returns `{ "status": "ok", "database": "up" }`.
+3. Open http://localhost:5173/patients while logged out. The browser ends on `/login`.
+4. Sign in. The shell shows the user's name and נבדקים. The page says עדיין אין נבדקים.
+5. Reload the page. The session remains.
+6. Quit the browser and open it again, then open http://localhost:5173/patients. The session remains until logout or 24 hours after login. Closing the browser does not call logout.
+7. Log out. The login screen returns, and `/patients` redirects to `/login`.
+8. Submit a wrong password. The form says the email or password is wrong, and the password field is cleared.
+9. Open שכחתי סיסמה, request a code, and set a new password. The page does not say whether the email exists. A password Cognito rejects says the new password was not accepted, and it does not list character rules.
+
+With the database stopped, `GET /api/v1/health` returns `503` with `code` `DATABASE_UNAVAILABLE`. Start the database again before continuing. With the local cluster, stop it with `pg_ctl -D /tmp/assessment-pg stop`. With Compose, run `docker compose stop`.
 
 ## Checks
 
@@ -95,4 +124,4 @@ npm run typecheck
 npm test
 ```
 
-`npm test` expects the database in `Server/.env` to be running. The integration test calls `GET /api/v1/health`.
+`npm test` expects the database in `Server/.env` to be running. The integration tests call `GET /api/v1/health` and the auth routes. Auth route tests use a fake Cognito provider and remove the `therapist@example.com` user they create when that user has no patients.

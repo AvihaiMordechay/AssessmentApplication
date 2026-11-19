@@ -9,6 +9,21 @@ model User {
   patientsCreated Patient[] @relation("PatientCreatedBy")
   patientsUpdated Patient[] @relation("PatientUpdatedBy")
   patientsLocked  Patient[] @relation("PatientLockedBy")
+  sessions        Session[]
+}
+
+model Session {
+  id                    String   @id @default(uuid())
+  userId                String
+  refreshTokenEncrypted String
+  // Cognito access-token expiry. The access token itself is not stored.
+  accessTokenExpiresAt  DateTime @db.Timestamptz(3)
+  expiresAt             DateTime @db.Timestamptz(3)
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }
 
 model Patient {

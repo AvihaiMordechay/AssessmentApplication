@@ -1,5 +1,19 @@
 export { apiErrorSchema, type ApiErrorBody } from "./api-error";
 export {
+  confirmForgotPasswordRequestSchema,
+  type ConfirmForgotPasswordRequest,
+  forgotPasswordAcceptedSchema,
+  type ForgotPasswordAccepted,
+  forgotPasswordRequestSchema,
+  type ForgotPasswordRequest,
+  loginRequestSchema,
+  type LoginRequest,
+  loginResponseSchema,
+  type LoginResponse,
+  userSchema,
+  type User,
+} from "./auth";
+export {
   diagnosticTypeSchema,
   type DiagnosticType,
   genderSchema,
