@@ -163,9 +163,9 @@ describe("auth screens", () => {
 
     renderAt("/login");
 
-    expect(await screen.findByText("עדיין אין נבדקים")).toBeTruthy();
+    expect(await screen.findByText("עדיין אין מאובחנים")).toBeTruthy();
     expect(screen.getByText("Ada")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "נבדקים" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "מאובחנים" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "יציאה" })).toBeTruthy();
     expect(screen.getByTestId("path").textContent).toBe("/patients");
     expect(screen.queryByRole("table")).toBeNull();
@@ -391,7 +391,7 @@ describe("auth screens", () => {
     });
 
     renderAt("/patients");
-    await screen.findByText("עדיין אין נבדקים");
+    await screen.findByText("עדיין אין מאובחנים");
     fireEvent.click(screen.getByRole("button", { name: "יציאה" }));
 
     expect(
@@ -421,7 +421,7 @@ describe("auth screens", () => {
     });
 
     renderAt("/patients");
-    await screen.findByText("עדיין אין נבדקים");
+    await screen.findByText("עדיין אין מאובחנים");
     fireEvent.click(screen.getByRole("button", { name: "יציאה" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(

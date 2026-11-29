@@ -31,7 +31,7 @@ export function AppShell() {
       <aside className="shell-side">
         <p className="shell-user">{user.name}</p>
         <nav>
-          <NavLink to="/patients">נבדקים</NavLink>
+          <NavLink to="/patients">מאובחנים</NavLink>
         </nav>
         <button
           type="button"

@@ -1,8 +1,8 @@
 export function PatientsPlaceholderPage() {
   return (
     <main>
-      <h1>נבדקים</h1>
-      <p>עדיין אין נבדקים</p>
+      <h1>מאובחנים</h1>
+      <p>עדיין אין מאובחנים</p>
     </main>
   );
 }

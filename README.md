@@ -78,7 +78,7 @@ The server logs `Database configuration is present.` and `Connected to the datab
 
 ## Authentication
 
-The development Cognito user pool is in `eu-north-1`. Self-registration is off. An administrator creates users in that pool. This repository does not contain the pool id or the client id. Put `COGNITO_REGION`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, and `COGNITO_CLIENT_SECRET` in `Server/.env` only. Do not add Cognito variables to the client.
+The development Cognito user pool is in `eu-central-1`. Self-registration is off. An administrator creates users in that pool. This repository does not contain the pool id or the client id. Put `COGNITO_REGION`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, and `COGNITO_CLIENT_SECRET` in `Server/.env` only. Do not add Cognito variables to the client.
 
 The pool access token lasts 1 hour and the refresh token lasts 1 day. Leave both lifetimes as they are. Password policy belongs to Cognito. The application does not copy those rules into its own validation. The application session lasts 24 hours.
 
@@ -88,7 +88,7 @@ The test user must have a permanent password. Set it with `admin-set-user-passwo
 
 ```bash
 aws cognito-idp admin-set-user-password \
-  --region eu-north-1 \
+  --region eu-central-1 \
   --user-pool-id "$COGNITO_USER_POOL_ID" \
   --username therapist@example.com \
   --password 'replace-with-the-permanent-password' \
@@ -106,7 +106,7 @@ With `npm run dev` running, the database up, and a Cognito user that has a perma
 1. Open http://localhost:5173. The page is Hebrew and right to left. The form has email, password, שכחתי סיסמה, and כניסה למערכת. It has no זכור אותי checkbox.
 2. Open http://localhost:3000/api/v1/health with no cookie. It returns `{ "status": "ok", "database": "up" }`.
 3. Open http://localhost:5173/patients while logged out. The browser ends on `/login`.
-4. Sign in. The shell shows the user's name and נבדקים. The page says עדיין אין נבדקים.
+4. Sign in. The shell shows the user's name and מאובחנים. The page says עדיין אין מאובחנים.
 5. Reload the page. The session remains.
 6. Quit the browser and open it again, then open http://localhost:5173/patients. The session remains until logout or 24 hours after login. Closing the browser does not call logout.
 7. Log out. The login screen returns, and `/patients` redirects to `/login`.

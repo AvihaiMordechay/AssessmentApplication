@@ -20,7 +20,7 @@ Three lock columns are stored on `Patient`:
 
 Specification §10.2.3 stores a storage key and extracted text. The schema also stores `originalFilename`, `mimeType`, and `sizeBytes` (0 through 15,728,640).
 
-There is no `approvedAt` and no `updatedAt`. Approved text is `extractedText`.
+There is no `approvedAt` and no `updatedAt`. Approved text is `extractedText`. Phase 4 stores `""` in that column until phase 5 writes the approved text.
 
 ## Catalog
 
